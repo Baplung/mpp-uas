@@ -14,8 +14,14 @@ final List<Destination> allDestinations = [
     badge: 'Populer',
     price: 'Rp 275.000',
     priceUnit: '/ orang',
+    priceValue: 275000,
+    competitorPrices: {
+      'Traveloka': 310000,
+      'Klook': 295000,
+      'Tiket.com': 305000,
+    },
     duration: '1-2 Hari',
-    imagePath: 'assets/images/bromo_choice.jpg',
+    imagePath: 'assets/images/bromo.jpg',
     description:
         'Taman Nasional Bromo Tengger Semeru adalah salah satu destinasi alam paling ikonik di Indonesia. '
         'Terletak di Jawa Timur, taman nasional ini menawarkan pemandangan matahari terbit yang spektakuler '
@@ -34,6 +40,78 @@ final List<Destination> allDestinations = [
     weatherTips: 'Gunakan jaket tebal & syal, suhu pagi hari sangat dingin.',
   ),
   Destination(
+    id: 'danau_toba',
+    name: 'Danau Toba',
+    fullName: 'Danau Toba & Pulau Samosir',
+    location: 'Parapat, Sumatera Utara',
+    category: 'Alam',
+    rating: 4.8,
+    reviews: '5.4rb ulasan',
+    badge: 'Danau Vulkanik',
+    price: 'Rp 150.000',
+    priceUnit: '/ orang',
+    priceValue: 150000,
+    competitorPrices: {
+      'Traveloka': 165000,
+      'Klook': 160000,
+      'Tiket.com': 155000,
+    },
+    duration: '1-2 Hari',
+    imagePath: 'assets/images/danau_toba.jpg',
+    description:
+        'Danau Toba di Sumatera Utara adalah danau vulkanik terbesar di dunia yang terbentuk dari '
+        'letusan supervulkan purba. Di tengahnya terletak Pulau Samosir, tempat wisatawan dapat '
+        'mengunjungi Desa Tomok, melihat rumah adat Batak, dan menikmati pertunjukan musik '
+        'tradisional. Air danau yang biru dikelilingi perbukitan hijau, cocok untuk perjalanan '
+        'santai bersama keluarga.',
+    categoryColor: const Color(0xF26FFBBE),
+    categoryTextColor: const Color(0xFF002113),
+    badgeColor: Color.fromRGBO(108, 248, 187, 0.4),
+    badgeTextColor: const Color(0xFF006C49),
+    latitude: 2.6600,
+    longitude: 98.9300,
+    weatherCondition: 'Cerah Berawan',
+    weatherTemp: '26°C',
+    weatherIcon: Icons.wb_cloudy_rounded,
+    weatherTips: 'Angin di atas danau cukup dingin, bawa jaket tipis.',
+  ),
+  Destination(
+    id: 'kawah_ijen',
+    name: 'Kawah Ijen',
+    fullName: 'Kawah Ijen - Api Biru',
+    location: 'Banyuwangi, Jawa Timur',
+    category: 'Alam',
+    rating: 4.8,
+    reviews: '8.9rb ulasan',
+    badge: 'Blue Fire',
+    price: 'Rp 100.000',
+    priceUnit: '/ orang',
+    priceValue: 100000,
+    competitorPrices: {
+      'Traveloka': 115000,
+      'Klook': 110000,
+      'Tiket.com': 105000,
+    },
+    duration: '6-8 Jam',
+    imagePath: 'assets/images/kawah_ijen.jpg',
+    description:
+        'Kawah Ijen di Banyuwangi menyimpan danau kawah berwarna toska dengan air paling asam di '
+        'dunia. Fenomena api biru (blue fire) yang muncul dari rekahan belerang hanya bisa dilihat '
+        'saat dini hari. Pendakian dimulai dari Paltuding dengan jarak sekitar 3 km, melewati jalur '
+        'menanjak yang juga dilalui para penambang belerang.',
+    categoryColor: const Color(0xF26FFBBE),
+    categoryTextColor: const Color(0xFF002113),
+    badgeColor: Color.fromRGBO(108, 248, 187, 0.4),
+    badgeTextColor: const Color(0xFF006C49),
+    latitude: -8.0583,
+    longitude: 114.2425,
+    weatherCondition: 'Kabut Dingin',
+    weatherTemp: '10°C',
+    weatherIcon: Icons.cloud_outlined,
+    weatherTips:
+        'Suhu dini hari bisa di bawah 10°C, bawa jaket tebal dan masker.',
+  ),
+  Destination(
     id: 'raja_ampat',
     name: 'Raja Ampat',
     fullName: 'Kepulauan Raja Ampat',
@@ -44,8 +122,14 @@ final List<Destination> allDestinations = [
     badge: 'Pilihan Editor',
     price: 'Rp 3.850.000',
     priceUnit: '/ orang',
+    priceValue: 3850000,
+    competitorPrices: {
+      'Traveloka': 4200000,
+      'Klook': 4050000,
+      'Tiket.com': 4150000,
+    },
     duration: '3-5 Hari',
-    imagePath: 'assets/images/pantai3warna.jpg',
+    imagePath: 'assets/images/raja_ampat.jpg',
     description:
         'Kepulauan Raja Ampat di Papua Barat Daya adalah surga bawah laut dengan keanekaragaman hayati '
         'laut tertinggi di dunia. Terdiri dari empat pulau besar dan ratusan pulau kecil, Raja Ampat '
@@ -64,6 +148,73 @@ final List<Destination> allDestinations = [
         'Kondisi ombak tenang, sangat ideal untuk snorkeling & diving.',
   ),
   Destination(
+    id: 'kelingking',
+    name: 'Kelingking',
+    fullName: 'Pantai Kelingking Nusa Penida',
+    location: 'Nusa Penida, Bali',
+    category: 'Pantai',
+    rating: 4.9,
+    reviews: '9.2rb ulasan',
+    badge: 'T-Rex Bay',
+    price: 'Rp 25.000',
+    priceUnit: '/ orang',
+    priceValue: 25000,
+    competitorPrices: {'Traveloka': 35000, 'Klook': 30000, 'Tiket.com': 30000},
+    duration: '2-3 Jam',
+    imagePath: 'assets/images/kelingking.jpg',
+    description:
+        'Pantai Kelingking di Nusa Penida terkenal karena tebingnya yang berbentuk seperti kepala '
+        'dinosaurus T-Rex, sehingga biasa disebut T-Rex Bay. Dari dek pandang di atas tebing, '
+        'pengunjung melihat air laut biru jernih dan garis pantai berpasir putih. Untuk turun ke '
+        'pantai harus melewati tangga kayu yang curam, jadi disarankan memakai alas kaki yang '
+        'tidak licin.',
+    categoryColor: const Color(0xF2DEE8FF),
+    categoryTextColor: const Color(0xFF4225D0),
+    badgeColor: Color.fromRGBO(228, 223, 255, 0.6),
+    badgeTextColor: const Color(0xFF4225D0),
+    latitude: -8.7510,
+    longitude: 115.4726,
+    weatherCondition: 'Cerah Panas',
+    weatherTemp: '31°C',
+    weatherIcon: Icons.wb_sunny_outlined,
+    weatherTips: 'Jalur turun ke pantai sangat curam, pakai sepatu anti licin.',
+  ),
+  Destination(
+    id: 'pink_beach',
+    name: 'Pink Beach',
+    fullName: 'Pantai Pink Taman Nasional Komodo',
+    location: 'Pulau Komodo, Nusa Tenggara Timur',
+    category: 'Pantai',
+    rating: 4.8,
+    reviews: '3.6rb ulasan',
+    badge: 'Pasir Merah Muda',
+    price: 'Rp 200.000',
+    priceUnit: '/ orang',
+    priceValue: 200000,
+    competitorPrices: {
+      'Traveloka': 230000,
+      'Klook': 220000,
+      'Tiket.com': 215000,
+    },
+    duration: '4-6 Jam',
+    imagePath: 'assets/images/pink_beach.jpg',
+    description:
+        'Pantai Pink di Pulau Komodo memiliki pasir berwarna merah muda yang berasal dari serpihan '
+        'koral merah yang hancur dan bercampur pasir putih. Airnya sangat jernih sehingga cocok '
+        'untuk snorkeling melihat terumbu karang dan ikan tropis. Pantai ini termasuk kawasan Taman '
+        'Nasional Komodo dan biasa dikunjungi dalam paket perjalanan kapal dari Labuan Bajo.',
+    categoryColor: const Color(0xF2DEE8FF),
+    categoryTextColor: const Color(0xFF4225D0),
+    badgeColor: Color.fromRGBO(255, 224, 236, 0.6),
+    badgeTextColor: const Color(0xFF8A1E52),
+    latitude: -8.5877,
+    longitude: 119.5147,
+    weatherCondition: 'Cerah Bahari',
+    weatherTemp: '30°C',
+    weatherIcon: Icons.wb_sunny_rounded,
+    weatherTips: 'Bawa air minum dan tabir surya, area pantai minim peneduh.',
+  ),
+  Destination(
     id: 'penglipuran',
     name: 'Penglipuran',
     fullName: 'Desa Wisata Penglipuran',
@@ -74,8 +225,10 @@ final List<Destination> allDestinations = [
     badge: 'Heritage',
     price: 'Rp 50.000',
     priceUnit: '/ orang',
+    priceValue: 50000,
+    competitorPrices: {'Traveloka': 65000, 'Klook': 60000, 'Tiket.com': 55000},
     duration: '3-4 Jam',
-    imagePath: 'assets/images/kota_lama.jpg',
+    imagePath: 'assets/images/penglipuran.jpg',
     description:
         'Desa Wisata Penglipuran di Bangli, Bali, adalah salah satu desa terbersih di dunia. '
         'Desa ini mempertahankan arsitektur tradisional Bali dengan tatanan rumah yang seragam '
@@ -93,6 +246,72 @@ final List<Destination> allDestinations = [
     weatherTips: 'Udara perbukitan sejuk, sangat nyaman untuk jalan santai.',
   ),
   Destination(
+    id: 'borobudur',
+    name: 'Borobudur',
+    fullName: 'Candi Borobudur',
+    location: 'Magelang, Jawa Tengah',
+    category: 'Budaya',
+    rating: 4.9,
+    reviews: '25rb ulasan',
+    badge: 'Warisan Dunia',
+    price: 'Rp 50.000',
+    priceUnit: '/ orang',
+    priceValue: 50000,
+    competitorPrices: {'Traveloka': 60000, 'Klook': 55000, 'Tiket.com': 55000},
+    duration: '2-3 Jam',
+    imagePath: 'assets/images/borobudur.jpg',
+    description:
+        'Candi Borobudur di Magelang adalah candi Buddha terbesar di dunia dan salah satu situs '
+        'warisan dunia UNESCO. Bangunannya terdiri dari sepuluh tingkat dengan 504 arca Buddha dan '
+        '72 stupa berlubang di tingkat teratas. Relief di dinding candi mengisahkan ajaran Buddha, '
+        'dan dari puncaknya pengunjung bisa melihat sawah serta perbukitan di sekeliling.',
+    categoryColor: const Color(0xF2FFDDB8),
+    categoryTextColor: const Color(0xFF2A1700),
+    badgeColor: Color.fromRGBO(255, 221, 184, 0.6),
+    badgeTextColor: const Color(0xFF6B4200),
+    latitude: -7.6079,
+    longitude: 110.2038,
+    weatherCondition: 'Cerah Berawan',
+    weatherTemp: '30°C',
+    weatherIcon: Icons.wb_sunny_outlined,
+    weatherTips: 'Naik ke stupa pagi hari agar tidak terlalu terik.',
+  ),
+  Destination(
+    id: 'tana_toraja',
+    name: 'Tana Toraja',
+    fullName: 'Desa Adat Kete Kesu, Tana Toraja',
+    location: 'Rantepao, Sulawesi Selatan',
+    category: 'Budaya',
+    rating: 4.7,
+    reviews: '4.1rb ulasan',
+    badge: 'Adat Khas',
+    price: 'Rp 350.000',
+    priceUnit: '/ orang',
+    priceValue: 350000,
+    competitorPrices: {
+      'Traveloka': 400000,
+      'Klook': 390000,
+      'Tiket.com': 380000,
+    },
+    duration: '2-3 Hari',
+    imagePath: 'assets/images/tana_toraja.jpg',
+    description:
+        'Tana Toraja di Sulawesi Selatan terkenal dengan rumah adat tongkonan beratap melengkung '
+        'dan ukiran khasnya. Di Desa Kete Kesu wisatawan dapat melihat deretan tongkonan, lumbung '
+        'padi, serta kuburan batu yang dipahat di tebing. Budaya setempat juga dikenal lewat upacara '
+        'Rambu Solo, dan kopi Toraja menjadi oleh-oleh favorit pengunjung.',
+    categoryColor: const Color(0xF2FFDDB8),
+    categoryTextColor: const Color(0xFF2A1700),
+    badgeColor: Color.fromRGBO(255, 221, 184, 0.6),
+    badgeTextColor: const Color(0xFF6B4200),
+    latitude: -2.9704,
+    longitude: 119.8969,
+    weatherCondition: 'Sejuk Berkabut',
+    weatherTemp: '22°C',
+    weatherIcon: Icons.cloud_outlined,
+    weatherTips: 'Dataran tinggi sejuk, siapkan jaket untuk malam hari.',
+  ),
+  Destination(
     id: 'gudeg',
     name: 'Gudeg Yu Djum',
     fullName: 'Gudeg Yu Djum Wijilan',
@@ -103,8 +322,10 @@ final List<Destination> allDestinations = [
     badge: 'Legendaris',
     price: 'Rp 35.000',
     priceUnit: '/ porsi',
+    priceValue: 35000,
+    competitorPrices: {'Traveloka': 42000, 'Klook': 38000, 'Tiket.com': 45000},
     duration: '1-2 Jam',
-    imagePath: 'assets/images/kuliner.jpg',
+    imagePath: 'assets/images/gudeg.jpg',
     description:
         'Gudeg Yu Djum adalah legenda kuliner Yogyakarta yang telah berdiri sejak 1951. '
         'Terletak di kawasan Wijilan, warung ini menyajikan gudeg basah dan kering yang '
@@ -122,5 +343,246 @@ final List<Destination> allDestinations = [
     weatherIcon: Icons.wb_sunny_outlined,
     weatherTips:
         'Gunakan topi atau pelindung panas saat jalan-jalan di Wijilan.',
+  ),
+  Destination(
+    id: 'pempek_palembang',
+    name: 'Pempek Palembang',
+    fullName: 'Pempek Khas Palembang',
+    location: 'Palembang, Sumatera Selatan',
+    category: 'Kuliner',
+    rating: 4.7,
+    reviews: '6.2rb ulasan',
+    badge: 'Kuliner Khas',
+    price: 'Rp 45.000',
+    priceUnit: '/ porsi',
+    priceValue: 45000,
+    competitorPrices: {'Traveloka': 55000, 'Klook': 52000, 'Tiket.com': 50000},
+    duration: '1 Jam',
+    imagePath: 'assets/images/pempek.jpg',
+    description:
+        'Pempek adalah makanan khas Palembang berbahan dasar ikan tenggiri dan tepung sagu yang '
+        'digoreng lalu disiram kuah cuko berasa asam, manis, dan pedas. Bentuknya beragam, mulai '
+        'dari kapal selam, lenjer, adaan, hingga model. Pempek biasa disantap bersama mie kuning, '
+        'irisan timun, dan kerupuk, sehingga cocok untuk makan siang maupun camilan sore.',
+    categoryColor: const Color(0xF2FFDAD6),
+    categoryTextColor: const Color(0xFF93000A),
+    badgeColor: Color.fromRGBO(255, 218, 214, 0.6),
+    badgeTextColor: const Color(0xFF93000A),
+    latitude: -2.9761,
+    longitude: 104.7754,
+    weatherCondition: 'Panas Cerah',
+    weatherTemp: '32°C',
+    weatherIcon: Icons.wb_sunny_outlined,
+    weatherTips: 'Cuaca Palembang panas, pilih tempat makan yang ber-AC.',
+  ),
+  Destination(
+    id: 'sate_padang',
+    name: 'Sate Padang',
+    fullName: 'Sate Padang Khas Minang',
+    location: 'Padang, Sumatera Barat',
+    category: 'Kuliner',
+    rating: 4.7,
+    reviews: '5.1rb ulasan',
+    badge: 'Pedas Gurih',
+    price: 'Rp 30.000',
+    priceUnit: '/ porsi',
+    priceValue: 30000,
+    competitorPrices: {'Traveloka': 40000, 'Klook': 38000, 'Tiket.com': 35000},
+    duration: '1 Jam',
+    imagePath: 'assets/images/sate_padang.jpg',
+    description:
+        'Sate Padang terbuat dari daging sapi atau lidah yang ditusuk dan dibakar, lalu disiram '
+        'kuah kental berwarna kuning dari campuran tepung beras dan rempah seperti kunyit, jahe, '
+        'dan lengkuas. Rasanya gurih dengan sensasi pedas yang khas, biasanya disajikan bersama '
+        'lontong atau ketupat. Setiap daerah di Sumatera Barat punya variasi kuah yang sedikit '
+        'berbeda.',
+    categoryColor: const Color(0xF2FFDAD6),
+    categoryTextColor: const Color(0xFF93000A),
+    badgeColor: Color.fromRGBO(255, 218, 214, 0.6),
+    badgeTextColor: const Color(0xFF93000A),
+    latitude: -0.9471,
+    longitude: 100.4172,
+    weatherCondition: 'Panas Berawan',
+    weatherTemp: '31°C',
+    weatherIcon: Icons.wb_cloudy_rounded,
+    weatherTips: 'Kuahnya pedas, siapkan air minum dingin saat menyantap.',
+  ),
+  Destination(
+    id: 'jatim_park_3',
+    name: 'Jatim Park 3',
+    fullName: 'Jatim Park 3 - Dino Park & Carnival',
+    location: 'Batu, Jawa Timur',
+    category: 'Wahana',
+    rating: 4.8,
+    reviews: '6.7rb ulasan',
+    badge: 'Favorit Keluarga',
+    price: 'Rp 120.000',
+    priceUnit: '/ orang',
+    priceValue: 120000,
+    competitorPrices: {
+      'Traveloka': 135000,
+      'Klook': 130000,
+      'Tiket.com': 125000,
+    },
+    duration: '4-6 Jam',
+    imagePath: 'assets/images/wahana_jatimpark3.jpg',
+    description:
+        'Jatim Park 3 di Kota Batu, Jawa Timur, adalah taman rekreasi keluarga dengan tema '
+        'dinosaurus dan carnival. Pengunjung dapat menjelajahi Dino Park yang dipenuhi replika '
+        'dinosaurus berukuran besar, mencoba berbagai wahana permainan di area Carnival, serta '
+        'berfoto di spot tematik yang Instagramable. Lokasinya sekitar 20 km dari pusat Kota '
+        'Malang sehingga mudah dijangkau dalam perjalanan sehari.',
+    categoryColor: const Color(0xF2EADDFF),
+    categoryTextColor: const Color(0xFF4A2B8C),
+    badgeColor: Color.fromRGBO(228, 223, 255, 0.6),
+    badgeTextColor: const Color(0xFF4225D0),
+    latitude: -7.8877,
+    longitude: 112.5271,
+    weatherCondition: 'Cerah Berawan',
+    weatherTemp: '24°C',
+    weatherIcon: Icons.wb_cloudy_rounded,
+    weatherTips: 'Udara Batu sejuk, bawa jaket tipis untuk sore hari.',
+  ),
+  Destination(
+    id: 'dufan',
+    name: 'Dufan',
+    fullName: 'Dunia Fantasi Ancol',
+    location: 'Ancol, Jakarta Utara',
+    category: 'Wahana',
+    rating: 4.7,
+    reviews: '18rb ulasan',
+    badge: 'Ikon Nasional',
+    price: 'Rp 250.000',
+    priceUnit: '/ orang',
+    priceValue: 250000,
+    competitorPrices: {
+      'Traveloka': 275000,
+      'Klook': 265000,
+      'Tiket.com': 260000,
+    },
+    duration: '1 Hari',
+    imagePath: 'assets/images/wahana_dufan.jpg',
+    description:
+        'Dunia Fantasi (Dufan) adalah taman rekreasi terbesar di Jakarta yang berada di kawasan '
+        'Taman Impian Jaya Ancol. Tersedia puluhan wahana mulai dari yang ringan seperti ontang-'
+        'anting dan komidi putar, hingga wahana menantang seperti Halilintar dan Hysteria. '
+        'Satu tiket terusan berlaku untuk hampir semua wahana, sehingga cocok untuk liburan '
+        'keluarga maupun rombongan sekolah.',
+    categoryColor: const Color(0xF2EADDFF),
+    categoryTextColor: const Color(0xFF4A2B8C),
+    badgeColor: Color.fromRGBO(207, 232, 255, 0.6),
+    badgeTextColor: const Color(0xFF0B4A7D),
+    latitude: -6.1226,
+    longitude: 106.8328,
+    weatherCondition: 'Panas Cerah',
+    weatherTemp: '32°C',
+    weatherIcon: Icons.wb_sunny_outlined,
+    weatherTips: 'Jakarta cenderung panas, pakai topi dan perbanyak minum.',
+  ),
+  Destination(
+    id: 'waterbom_bali',
+    name: 'Waterbom Bali',
+    fullName: 'Waterbom Bali Kuta',
+    location: 'Kuta, Bali',
+    category: 'Wahana',
+    rating: 4.8,
+    reviews: '12rb ulasan',
+    badge: 'Kelas Dunia',
+    price: 'Rp 600.000',
+    priceUnit: '/ orang',
+    priceValue: 600000,
+    competitorPrices: {
+      'Traveloka': 650000,
+      'Klook': 630000,
+      'Tiket.com': 640000,
+    },
+    duration: '3-5 Jam',
+    imagePath: 'assets/images/wahana_waterbom.jpg',
+    description:
+        'Waterbom Bali di Kuta adalah taman rekreasi air yang beberapa kali dinobatkan sebagai '
+        'waterpark terbaik di Asia. Pengunjung dapat mencoba perosotan adrenalin seperti Boomerang '
+        'dan Climax, atau bersantai di Lazy River yang mengelilingi taman tropis. Area bermain anak '
+        'dan gazebo santai tersedia, sehingga aman untuk keluarga dengan anak kecil.',
+    categoryColor: const Color(0xF2EADDFF),
+    categoryTextColor: const Color(0xFF4A2B8C),
+    badgeColor: Color.fromRGBO(255, 224, 236, 0.6),
+    badgeTextColor: const Color(0xFF8A1E52),
+    latitude: -8.7265,
+    longitude: 115.1686,
+    weatherCondition: 'Cerah Bahari',
+    weatherTemp: '30°C',
+    weatherIcon: Icons.wb_sunny_rounded,
+    weatherTips: 'Bawa baju ganti dan pakai tabir surya tahan air.',
+  ),
+  Destination(
+    id: 'trans_studio_bandung',
+    name: 'Trans Studio',
+    fullName: 'Trans Studio Bandung',
+    location: 'Bandung, Jawa Barat',
+    category: 'Wahana',
+    rating: 4.6,
+    reviews: '11rb ulasan',
+    badge: 'Indoor Park',
+    price: 'Rp 200.000',
+    priceUnit: '/ orang',
+    priceValue: 200000,
+    competitorPrices: {
+      'Traveloka': 230000,
+      'Klook': 220000,
+      'Tiket.com': 210000,
+    },
+    duration: '4-6 Jam',
+    imagePath: 'assets/images/trans_studio.jpg',
+    description:
+        'Trans Studio Bandung adalah taman rekreasi indoor di dalam pusat perbelanjaan, dengan '
+        'berbagai wahana bertema seperti Magic Corner, Dunia Kartun, dan studio simulasi. Karena '
+        'berada di dalam ruangan, tempat ini tetap nyaman dikunjungi saat hujan atau cuaca panas. '
+        'Satu tiket terusan memberi akses ke sebagian besar wahana, kecuali beberapa atraksi '
+        'premium.',
+    categoryColor: const Color(0xF2EADDFF),
+    categoryTextColor: const Color(0xFF4A2B8C),
+    badgeColor: Color.fromRGBO(207, 232, 255, 0.6),
+    badgeTextColor: const Color(0xFF0B4A7D),
+    latitude: -6.9250,
+    longitude: 107.6369,
+    weatherCondition: 'Sejuk Berawan',
+    weatherTemp: '24°C',
+    weatherIcon: Icons.wb_cloudy_rounded,
+    weatherTips: 'Wahana indoor, tetap nyaman meski di luar hujan.',
+  ),
+  Destination(
+    id: 'bali_safari',
+    name: 'Bali Safari',
+    fullName: 'Bali Safari & Marine Park',
+    location: 'Gianyar, Bali',
+    category: 'Wahana',
+    rating: 4.7,
+    reviews: '8.4rb ulasan',
+    badge: 'Safari & Satwa',
+    price: 'Rp 450.000',
+    priceUnit: '/ orang',
+    priceValue: 450000,
+    competitorPrices: {
+      'Traveloka': 500000,
+      'Klook': 490000,
+      'Tiket.com': 480000,
+    },
+    duration: '5-7 Jam',
+    imagePath: 'assets/images/bali_safari.jpg',
+    description:
+        'Bali Safari & Marine Park di Gianyar menawarkan pengalaman safari menggunakan bus yang '
+        'melewati area satwa seperti zebra, gajah, dan harimau. Selain safari, tersedia pertunjukan '
+        'satwa, area bermain air, serta restoran di dalam kawasan. Tempat ini cocok untuk keluarga '
+        'yang ingin melihat satwa sekaligus menikmati wahana dalam satu kunjungan.',
+    categoryColor: const Color(0xF2EADDFF),
+    categoryTextColor: const Color(0xFF4A2B8C),
+    badgeColor: Color.fromRGBO(255, 224, 236, 0.6),
+    badgeTextColor: const Color(0xFF8A1E52),
+    latitude: -8.5850,
+    longitude: 115.3360,
+    weatherCondition: 'Cerah Bahari',
+    weatherTemp: '30°C',
+    weatherIcon: Icons.wb_sunny_rounded,
+    weatherTips: 'Banyak area terbuka saat safari, pakai topi dan bawa air.',
   ),
 ];

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../data/destinations.dart';
+import '../models/booking.dart';
 import '../models/destination.dart';
 import '../models/itinerary.dart';
+import '../models/review.dart';
 import '../models/user_location.dart';
+import '../models/visit_record.dart';
+import '../models/weather.dart';
 import '../widgets/destination_card.dart';
 import 'detail_page.dart';
 
@@ -12,6 +16,12 @@ class ExplorePage extends StatefulWidget {
   final bool Function(String) isSaved;
   final UserLocation userLocation;
   final void Function(Itinerary)? onAddItinerary;
+  final Map<String, WeatherData> weatherByDestination;
+  final Map<String, List<Review>> reviewsByDestination;
+  final bool reviewsLoading;
+  final ValueChanged<Review>? onAddReview;
+  final ValueChanged<Booking>? onBook;
+  final List<VisitRecord> visits;
 
   const ExplorePage({
     super.key,
@@ -19,6 +29,12 @@ class ExplorePage extends StatefulWidget {
     required this.isSaved,
     required this.userLocation,
     this.onAddItinerary,
+    this.weatherByDestination = const {},
+    this.reviewsByDestination = const {},
+    this.reviewsLoading = false,
+    this.onAddReview,
+    this.onBook,
+    this.visits = const [],
   });
 
   @override
@@ -30,7 +46,14 @@ class _ExplorePageState extends State<ExplorePage> {
   String _searchQuery = '';
   final _searchController = TextEditingController();
 
-  static const _filters = ['Semua', 'Alam', 'Pantai', 'Budaya', 'Kuliner'];
+  static const _filters = [
+    'Semua',
+    'Alam',
+    'Pantai',
+    'Budaya',
+    'Kuliner',
+    'Wahana',
+  ];
 
   List<Destination> get _filteredDestinations {
     var list = allDestinations;
@@ -216,6 +239,7 @@ class _ExplorePageState extends State<ExplorePage> {
                       destination: dest,
                       userLocation: widget.userLocation,
                       isSaved: widget.isSaved(dest.id),
+                      weather: widget.weatherByDestination[dest.id],
                       onToggleSaved: () => widget.onToggleSaved(dest.id),
                       onTap: () {
                         Navigator.push(
@@ -228,6 +252,14 @@ class _ExplorePageState extends State<ExplorePage> {
                               onToggleSaved: () =>
                                   widget.onToggleSaved(dest.id),
                               onAddItinerary: widget.onAddItinerary,
+                              weather: widget.weatherByDestination[dest.id],
+                              initialReviews:
+                                  widget.reviewsByDestination[dest.id] ??
+                                  const [],
+                              reviewsLoading: widget.reviewsLoading,
+                              onAddReview: widget.onAddReview,
+                              onBook: widget.onBook,
+                              visits: widget.visits,
                             ),
                           ),
                         );

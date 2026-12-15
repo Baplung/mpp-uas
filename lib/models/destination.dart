@@ -11,6 +11,10 @@ class Destination {
   final String badge;
   final String price;
   final String priceUnit;
+  final int
+  priceValue; // Harga numerik per orang, dipakai untuk booking & diskon
+  final Map<String, int>
+  competitorPrices; // Harga per orang di platform lain (data sampel)
   final String duration;
   final String imagePath;
   final String description;
@@ -39,6 +43,8 @@ class Destination {
     required this.badge,
     required this.price,
     required this.priceUnit,
+    required this.priceValue,
+    required this.competitorPrices,
     required this.duration,
     required this.imagePath,
     required this.description,

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../data/destinations.dart';
+import '../models/booking.dart';
 import '../models/itinerary.dart';
+import '../models/review.dart';
 import '../models/user_location.dart';
+import '../models/visit_record.dart';
+import '../models/weather.dart';
 import '../widgets/destination_card.dart';
 import 'detail_page.dart';
 
@@ -12,6 +16,12 @@ class SavedPage extends StatelessWidget {
   final bool Function(String) isSaved;
   final UserLocation userLocation;
   final void Function(Itinerary)? onAddItinerary;
+  final Map<String, WeatherData> weatherByDestination;
+  final Map<String, List<Review>> reviewsByDestination;
+  final bool reviewsLoading;
+  final ValueChanged<Review>? onAddReview;
+  final ValueChanged<Booking>? onBook;
+  final List<VisitRecord> visits;
 
   const SavedPage({
     super.key,
@@ -20,6 +30,12 @@ class SavedPage extends StatelessWidget {
     required this.isSaved,
     required this.userLocation,
     this.onAddItinerary,
+    this.weatherByDestination = const {},
+    this.reviewsByDestination = const {},
+    this.reviewsLoading = false,
+    this.onAddReview,
+    this.onBook,
+    this.visits = const [],
   });
 
   @override
@@ -96,6 +112,7 @@ class SavedPage extends StatelessWidget {
                           destination: dest,
                           userLocation: userLocation,
                           isSaved: true,
+                          weather: weatherByDestination[dest.id],
                           onToggleSaved: () => onToggleSaved(dest.id),
                           onTap: () {
                             Navigator.push(
@@ -107,6 +124,13 @@ class SavedPage extends StatelessWidget {
                                   isSaved: isSaved(dest.id),
                                   onToggleSaved: () => onToggleSaved(dest.id),
                                   onAddItinerary: onAddItinerary,
+                                  weather: weatherByDestination[dest.id],
+                                  initialReviews:
+                                      reviewsByDestination[dest.id] ?? const [],
+                                  reviewsLoading: reviewsLoading,
+                                  onAddReview: onAddReview,
+                                  onBook: onBook,
+                                  visits: visits,
                                 ),
                               ),
                             );

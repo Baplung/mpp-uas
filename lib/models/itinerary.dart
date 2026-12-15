@@ -25,6 +25,41 @@ class Itinerary {
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
+  /// Membaca kembali agenda dari penyimpanan lokal (shared_preferences).
+  factory Itinerary.fromJson(Map<String, dynamic> json) {
+    return Itinerary(
+      id: json['id'] as String,
+      destinationId: json['destinationId'] as String? ?? '',
+      destinationName: json['destinationName'] as String? ?? '',
+      destinationImage: json['destinationImage'] as String? ?? '',
+      location: json['location'] as String? ?? '',
+      visitDate:
+          DateTime.tryParse(json['visitDate'] as String? ?? '') ??
+          DateTime.now(),
+      visitTime: json['visitTime'] as String? ?? '08:00 WIB',
+      estimatedBudget: (json['estimatedBudget'] as num?)?.toInt() ?? 0,
+      notes: json['notes'] as String? ?? '',
+      isCompleted: json['isCompleted'] as bool? ?? false,
+      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'destinationId': destinationId,
+      'destinationName': destinationName,
+      'destinationImage': destinationImage,
+      'location': location,
+      'visitDate': visitDate.toIso8601String(),
+      'visitTime': visitTime,
+      'estimatedBudget': estimatedBudget,
+      'notes': notes,
+      'isCompleted': isCompleted,
+      'createdAt': createdAt.toIso8601String(),
+    };
+  }
+
   String get formattedDate {
     const months = [
       'Januari',

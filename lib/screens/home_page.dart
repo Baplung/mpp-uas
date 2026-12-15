@@ -1,11 +1,16 @@
-import 'dart:ui';
+﻿import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
 import '../data/destinations.dart';
+import '../models/booking.dart';
 import '../models/itinerary.dart';
 import '../models/notification_item.dart';
+import '../models/review.dart';
 import '../models/user_location.dart';
+import '../models/visit_record.dart';
+import '../models/weather.dart';
+import '../services/location_service.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/destination_card.dart';
 import '../widgets/location_picker_dialog.dart';
@@ -22,6 +27,21 @@ class HomePage extends StatelessWidget {
   final VoidCallback onClearAllNotifications;
   final void Function(Itinerary) onAddItinerary;
   final VoidCallback onNavigateToExplore;
+  final Map<String, WeatherData> weatherByDestination;
+  final Map<String, List<Review>> reviewsByDestination;
+  final bool reviewsLoading;
+  final ValueChanged<Review>? onAddReview;
+  final ValueChanged<Booking>? onBook;
+  final List<VisitRecord> visits;
+
+  /// Nama pengguna yang login, dipakai untuk sapaan & inisial avatar.
+  final String? userName;
+
+  /// Aksi membuka halaman profil (null bila belum login).
+  final VoidCallback? onOpenProfile;
+
+  /// Service GPS yang dipakai sheet pemilih lokasi.
+  final LocationService? locationService;
 
   const HomePage({
     super.key,
@@ -34,11 +54,26 @@ class HomePage extends StatelessWidget {
     required this.onClearAllNotifications,
     required this.onAddItinerary,
     required this.onNavigateToExplore,
+    this.weatherByDestination = const {},
+    this.reviewsByDestination = const {},
+    this.reviewsLoading = false,
+    this.onAddReview,
+    this.onBook,
+    this.visits = const [],
+    this.userName,
+    this.onOpenProfile,
+    this.locationService,
   });
 
   @override
   Widget build(BuildContext context) {
     final unreadNotifCount = notifications.where((n) => !n.isRead).length;
+
+    final displayName = (userName ?? '').trim();
+    final firstName = displayName.isEmpty
+        ? 'Tamu'
+        : displayName.split(RegExp(r'\s+')).first;
+    final initial = displayName.isEmpty ? 'T' : displayName[0].toUpperCase();
 
     return CustomScrollView(
       slivers: [
@@ -57,15 +92,20 @@ class HomePage extends StatelessWidget {
             ),
           ),
           title: const Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.travel_explore, color: Color(0xFF5B46E8), size: 28),
               SizedBox(width: 8),
-              Text(
-                'LokaTrip',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF111C2D),
+              Flexible(
+                child: Text(
+                  'LokaTrip',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111C2D),
+                  ),
                 ),
               ),
             ],
@@ -77,6 +117,7 @@ class HomePage extends StatelessWidget {
                 context,
                 currentLocation: userLocation,
                 onSelectLocation: onSelectLocation,
+                locationService: locationService,
               ),
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -117,20 +158,27 @@ class HomePage extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE4DFFF),
-                shape: BoxShape.circle,
-              ),
-              child: const Center(
-                child: Text(
-                  'G',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF4225D0),
+            Tooltip(
+              message: 'Buka profil',
+              child: GestureDetector(
+                key: const Key('profile-avatar'),
+                onTap: onOpenProfile,
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFE4DFFF),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      initial,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF4225D0),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -149,7 +197,7 @@ class HomePage extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Greeting section with active notifications bell
-                _buildGreetingSection(context, unreadNotifCount),
+                _buildGreetingSection(context, unreadNotifCount, firstName),
 
                 const SizedBox(height: 20),
 
@@ -205,6 +253,13 @@ class HomePage extends StatelessWidget {
                   subtitle: 'Otentik Lokal',
                   color: Color(0xFFFFDAD6),
                 ),
+                SizedBox(width: 12),
+                CategoryTile(
+                  icon: Icons.attractions_rounded,
+                  label: 'Wahana',
+                  subtitle: 'Taman & Permainan',
+                  color: Color(0xFFEADDFF),
+                ),
               ],
             ),
           ),
@@ -247,6 +302,7 @@ class HomePage extends StatelessWidget {
                   destination: dest,
                   userLocation: userLocation,
                   isSaved: isSaved(dest.id),
+                  weather: weatherByDestination[dest.id],
                   onToggleSaved: () => onToggleSaved(dest.id),
                   onTap: () {
                     Navigator.push(
@@ -258,6 +314,13 @@ class HomePage extends StatelessWidget {
                           isSaved: isSaved(dest.id),
                           onToggleSaved: () => onToggleSaved(dest.id),
                           onAddItinerary: onAddItinerary,
+                          weather: weatherByDestination[dest.id],
+                          initialReviews:
+                              reviewsByDestination[dest.id] ?? const [],
+                          reviewsLoading: reviewsLoading,
+                          onAddReview: onAddReview,
+                          onBook: onBook,
+                          visits: visits,
                         ),
                       ),
                     );
@@ -271,21 +334,36 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildGreetingSection(BuildContext context, int unreadCount) {
+  /// Sapaan mengikuti jam perangkat, bukan teks statis.
+  String _greetingByHour() {
+    final hour = DateTime.now().hour;
+    if (hour < 11) return 'Halo, selamat pagi 👋';
+    if (hour < 15) return 'Halo, selamat siang 👋';
+    if (hour < 19) return 'Halo, selamat sore 👋';
+    return 'Halo, selamat malam 👋';
+  }
+
+  Widget _buildGreetingSection(
+    BuildContext context,
+    int unreadCount,
+    String firstName,
+  ) {
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Halo, selamat pagi 👋',
-                style: TextStyle(fontSize: 12, color: Color(0xFF474555)),
+                _greetingByHour(),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF474555)),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Text(
-                'Selamat datang, Ghazy',
-                style: TextStyle(
+                'Selamat datang, $firstName',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF111C2D),
@@ -418,6 +496,7 @@ class HomePage extends StatelessWidget {
               context,
               currentLocation: userLocation,
               onSelectLocation: onSelectLocation,
+              locationService: locationService,
             ),
             borderRadius: BorderRadius.circular(10),
             child: Container(
@@ -443,7 +522,7 @@ class HomePage extends StatelessWidget {
 
   Widget _buildHeroBanner(BuildContext context) {
     return Container(
-      height: 220,
+      constraints: const BoxConstraints(minHeight: 220),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
@@ -458,28 +537,34 @@ class HomePage extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: Stack(
-          fit: StackFit.expand,
           children: [
-            Image.asset('assets/images/bromo_dashboard.jpg', fit: BoxFit.cover),
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/hero_bromo.jpg',
+                fit: BoxFit.cover,
+              ),
+            ),
             // Gradient overlay
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.7),
-                    Colors.black.withValues(alpha: 0.0),
-                  ],
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.7),
+                      Colors.black.withValues(alpha: 0.0),
+                    ],
+                  ),
                 ),
               ),
             ),
             // Content
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 56, 20, 20),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   // Pill tag
                   ClipRRect(
@@ -570,14 +655,19 @@ class HomePage extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
-          'Kategori pilihan',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF111C2D),
+        const Expanded(
+          child: Text(
+            'Kategori pilihan',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111C2D),
+            ),
           ),
         ),
+        const SizedBox(width: 8),
         InkWell(
           onTap: onNavigateToExplore,
           child: const Text(

@@ -2,17 +2,56 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../data/destinations.dart';
+import '../models/booking.dart';
 import '../models/itinerary.dart';
 import '../models/notification_item.dart';
+import '../models/review.dart';
+import '../models/user.dart';
 import '../models/user_location.dart';
+import '../models/visit_record.dart';
+import '../models/weather.dart';
+import '../services/auth_service.dart';
+import '../services/location_service.dart';
+import '../services/review_service.dart';
+import '../services/storage_service.dart';
+import '../services/weather_service.dart';
 import 'explore_page.dart';
+import 'history_page.dart';
 import 'home_page.dart';
 import 'itinerary_page.dart';
+import 'profile_page.dart';
 import 'saved_page.dart';
 
 class MainShell extends StatefulWidget {
   final int initialIndex;
-  const MainShell({super.key, this.initialIndex = 0});
+  final WeatherService? weatherService;
+  final ReviewService? reviewService;
+  final StorageService? storageService;
+
+  /// Service GPS; bisa diganti versi palsu saat pengujian.
+  final LocationService? locationService;
+
+  /// Akun yang sedang login. Null hanya dipakai saat widget diuji terpisah.
+  final User? currentUser;
+
+  /// Service autentikasi untuk Edit Profil & Keluar.
+  final AuthService? authService;
+
+  /// Dipanggil setelah logout supaya root app kembali ke LoginPage.
+  final VoidCallback? onLogout;
+
+  const MainShell({
+    super.key,
+    this.initialIndex = 0,
+    this.weatherService,
+    this.reviewService,
+    this.storageService,
+    this.locationService,
+    this.currentUser,
+    this.authService,
+    this.onLogout,
+  });
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -21,10 +60,148 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   late int _currentIndex;
 
+  late final WeatherService _weatherService;
+  late final ReviewService _reviewService;
+  late final StorageService _storage;
+  late final LocationService _locationService =
+      widget.locationService ?? LocationService();
+
+  late User? _user = widget.currentUser;
+
+  Map<String, WeatherData> _weather = {};
+  Map<String, List<Review>> _reviews = {};
+  List<Review> _localReviews = [];
+  List<Booking> _bookings = [];
+  List<VisitRecord> _visits = [];
+  bool _reviewsLoading = true;
+
   @override
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+    _weatherService = widget.weatherService ?? WeatherService();
+    _reviewService = widget.reviewService ?? ReviewService();
+    _storage = widget.storageService ?? StorageService();
+    _bootstrap();
+    _syncGpsLocation();
+  }
+
+  @override
+  void dispose() {
+    _weatherService.dispose();
+    _reviewService.dispose();
+    super.dispose();
+  }
+
+  Future<void> _bootstrap() async {
+    final bookings = await _storage.loadBookings();
+    final storedVisits = await _storage.loadVisits();
+    final localReviews = await _storage.loadLocalReviews();
+    final storedItineraries = await _storage.loadItineraries();
+    final visits = storedVisits.isEmpty
+        ? StorageService.seededVisits()
+        : storedVisits;
+
+    if (!mounted) return;
+    setState(() {
+      _bookings = bookings;
+      _visits = visits;
+      _localReviews = localReviews;
+      // Agenda baru dipakai jika sudah pernah tersimpan; kalau belum,
+      // data contoh di bawah tetap dipakai sebagai isi awal.
+      if (storedItineraries.isNotEmpty) {
+        _itineraries
+          ..clear()
+          ..addAll(storedItineraries);
+      }
+    });
+
+    if (storedVisits.isEmpty) {
+      await _storage.saveVisits(visits);
+    }
+    if (storedItineraries.isEmpty) {
+      await _storage.saveItineraries(_itineraries);
+    }
+
+    _loadWeather();
+    _loadReviews();
+  }
+
+  Future<void> _loadWeather() async {
+    final weather = await _weatherService.fetchAll(allDestinations);
+    if (!mounted) return;
+    setState(() => _weather = weather);
+  }
+
+  Future<void> _loadReviews() async {
+    final results = await Future.wait(
+      allDestinations.map(
+        (destination) => _reviewService.fetchFor(destination),
+      ),
+    );
+    if (!mounted) return;
+    final merged = <String, List<Review>>{};
+    for (var i = 0; i < allDestinations.length; i++) {
+      final id = allDestinations[i].id;
+      final locals = _localReviews
+          .where((review) => review.destinationId == id)
+          .toList();
+      merged[id] = [...locals, ...results[i]];
+    }
+    setState(() {
+      _reviews = merged;
+      _reviewsLoading = false;
+    });
+  }
+
+  void _addReview(Review review) {
+    setState(() {
+      _localReviews = [review, ..._localReviews];
+      _reviews = {
+        ..._reviews,
+        review.destinationId: [
+          review,
+          ...(_reviews[review.destinationId] ?? const <Review>[]),
+        ],
+      };
+    });
+    _storage.saveLocalReviews(_localReviews);
+  }
+
+  void _addBooking(Booking booking) {
+    setState(() {
+      _bookings = [booking, ..._bookings];
+      _itineraries.insert(
+        0,
+        Itinerary(
+          id: 'itin_${booking.id}',
+          destinationId: booking.destinationId,
+          destinationName: booking.destinationName,
+          destinationImage: booking.destinationImage,
+          location: booking.location,
+          visitDate: booking.visitDate,
+          visitTime: '08:00 WIB',
+          estimatedBudget: booking.total,
+          notes: 'Booking untuk ${booking.pax} orang via LokaTrip.',
+        ),
+      );
+      _notifications.insert(
+        0,
+        NotificationItem(
+          id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
+          title: 'Booking Berhasil',
+          message:
+              '${booking.destinationName} untuk ${booking.pax} orang pada '
+              '${booking.visitDate.day}/${booking.visitDate.month}/${booking.visitDate.year} '
+              'telah masuk ke Rencana Wisata.',
+          timestamp: DateTime.now(),
+          type: NotificationType.schedule,
+          isRead: false,
+        ),
+      );
+    });
+    _storage.saveBookings(_bookings);
+    _storage.saveItineraries(_itineraries);
   }
 
   final Set<String> _savedIds = {'bromo', 'raja_ampat'};
@@ -118,6 +295,29 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
+  /// Sinkronisasi GPS otomatis saat app dibuka, tetapi hanya jika izin lokasi
+  /// sudah pernah diberikan. Jadi tidak ada dialog izin mendadak bagi
+  /// pengguna baru; mereka bisa memicunya lewat tombol "Ubah".
+  Future<void> _syncGpsLocation() async {
+    try {
+      if (!await _locationService.hasPermission()) return;
+
+      final location = await _locationService.getCurrentLocation();
+      if (!mounted) return;
+
+      final samePoint =
+          location.latitude == _userLocation.latitude &&
+          location.longitude == _userLocation.longitude;
+      if (samePoint) return;
+
+      _updateUserLocation(location);
+    } on LocationException {
+      // Diamkan: pengguna tetap bisa memilih lokasi manual.
+    } catch (_) {
+      // GPS tidak tersedia (mis. di test) -> abaikan.
+    }
+  }
+
   void _addItinerary(Itinerary newItin) {
     setState(() {
       _itineraries.insert(0, newItin);
@@ -134,12 +334,14 @@ class _MainShellState extends State<MainShell> {
         ),
       );
     });
+    _storage.saveItineraries(_itineraries);
   }
 
   void _deleteItinerary(String id) {
     setState(() {
       _itineraries.removeWhere((item) => item.id == id);
     });
+    _storage.saveItineraries(_itineraries);
   }
 
   void _toggleCompleteItinerary(String id) {
@@ -149,6 +351,7 @@ class _MainShellState extends State<MainShell> {
         _itineraries[index].isCompleted = !_itineraries[index].isCompleted;
       }
     });
+    _storage.saveItineraries(_itineraries);
   }
 
   void _markAllNotificationsRead() {
@@ -163,6 +366,31 @@ class _MainShellState extends State<MainShell> {
     setState(() {
       _notifications.clear();
     });
+  }
+
+  /// Membuka halaman profil dari avatar di Beranda.
+  void _openProfile() {
+    final user = _user;
+    final auth = widget.authService;
+    if (user == null || auth == null) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ProfilePage(
+          authService: auth,
+          user: user,
+          onProfileUpdated: (updated) {
+            if (!mounted) return;
+            setState(() => _user = updated);
+          },
+          onLogout: () => widget.onLogout?.call(),
+          onOpenTab: (index) {
+            if (!mounted) return;
+            setState(() => _currentIndex = index);
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -181,12 +409,27 @@ class _MainShellState extends State<MainShell> {
             onClearAllNotifications: _clearAllNotifications,
             onAddItinerary: _addItinerary,
             onNavigateToExplore: () => setState(() => _currentIndex = 1),
+            weatherByDestination: _weather,
+            reviewsByDestination: _reviews,
+            reviewsLoading: _reviewsLoading,
+            onAddReview: _addReview,
+            onBook: _addBooking,
+            visits: _visits,
+            userName: _user?.name,
+            onOpenProfile: _user == null ? null : _openProfile,
+            locationService: _locationService,
           ),
           ExplorePage(
             onToggleSaved: _toggleSaved,
             isSaved: _isSaved,
             userLocation: _userLocation,
             onAddItinerary: _addItinerary,
+            weatherByDestination: _weather,
+            reviewsByDestination: _reviews,
+            reviewsLoading: _reviewsLoading,
+            onAddReview: _addReview,
+            onBook: _addBooking,
+            visits: _visits,
           ),
           ItineraryPage(
             itineraries: _itineraries,
@@ -196,12 +439,24 @@ class _MainShellState extends State<MainShell> {
             onDeleteItinerary: _deleteItinerary,
             onToggleComplete: _toggleCompleteItinerary,
           ),
+          HistoryPage(
+            bookings: _bookings,
+            visits: _visits,
+            userLocation: _userLocation,
+            onBook: _addBooking,
+          ),
           SavedPage(
             savedIds: _savedIds,
             onToggleSaved: _toggleSaved,
             isSaved: _isSaved,
             userLocation: _userLocation,
             onAddItinerary: _addItinerary,
+            weatherByDestination: _weather,
+            reviewsByDestination: _reviews,
+            reviewsLoading: _reviewsLoading,
+            onAddReview: _addReview,
+            onBook: _addBooking,
+            visits: _visits,
           ),
         ],
       ),
@@ -247,11 +502,20 @@ class _MainShellState extends State<MainShell> {
                     onTap: () => setState(() => _currentIndex = 2),
                   ),
                   _NavItem(
+                    icon: Icons.history_rounded,
+                    label: 'Riwayat',
+                    isActive: _currentIndex == 3,
+                    badgeCount: _bookings
+                        .where((booking) => booking.isUpcoming)
+                        .length,
+                    onTap: () => setState(() => _currentIndex = 3),
+                  ),
+                  _NavItem(
                     icon: Icons.bookmark_outline_rounded,
                     label: 'Tersimpan',
-                    isActive: _currentIndex == 3,
+                    isActive: _currentIndex == 4,
                     badgeCount: _savedIds.length,
-                    onTap: () => setState(() => _currentIndex = 3),
+                    onTap: () => setState(() => _currentIndex = 4),
                   ),
                 ],
               ),

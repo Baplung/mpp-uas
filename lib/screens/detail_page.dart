@@ -1,10 +1,17 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../models/booking.dart';
 import '../models/destination.dart';
 import '../models/itinerary.dart';
+import '../models/review.dart';
 import '../models/user_location.dart';
+import '../models/visit_record.dart';
+import '../models/weather.dart';
+import '../widgets/booking_sheet.dart';
+import '../widgets/reviews_section.dart';
 
 class DetailPage extends StatelessWidget {
   final Destination destination;
@@ -12,6 +19,12 @@ class DetailPage extends StatelessWidget {
   final VoidCallback onToggleSaved;
   final UserLocation userLocation;
   final void Function(Itinerary)? onAddItinerary;
+  final WeatherData? weather;
+  final List<Review> initialReviews;
+  final bool reviewsLoading;
+  final ValueChanged<Review>? onAddReview;
+  final ValueChanged<Booking>? onBook;
+  final List<VisitRecord> visits;
 
   const DetailPage({
     super.key,
@@ -20,7 +33,62 @@ class DetailPage extends StatelessWidget {
     required this.onToggleSaved,
     required this.userLocation,
     this.onAddItinerary,
+    this.weather,
+    this.initialReviews = const [],
+    this.reviewsLoading = false,
+    this.onAddReview,
+    this.onBook,
+    this.visits = const [],
   });
+
+  VisitRecord? get _lastVisit {
+    final matching = visits
+        .where((visit) => visit.destinationId == destination.id)
+        .toList();
+    if (matching.isEmpty) return null;
+    matching.sort((a, b) => b.visitedAt.compareTo(a.visitedAt));
+    return matching.first;
+  }
+
+  Future<void> _openInMaps(BuildContext context) async {
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${destination.latitude},${destination.longitude}',
+    );
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak dapat membuka Google Maps di perangkat ini.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _openBooking(BuildContext context) async {
+    final booking = await showBookingSheet(
+      context,
+      destination: destination,
+      userLocation: userLocation,
+      lastVisit: _lastVisit,
+    );
+    if (booking == null || !context.mounted) return;
+    onBook?.call(booking);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Booking ${destination.name} untuk ${booking.pax} orang berhasil!',
+        ),
+        backgroundColor: const Color(0xFF5B46E8),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
 
   void _showBookingDialog(BuildContext context) {
     DateTime visitDate = DateTime.now().add(const Duration(days: 2));
@@ -254,6 +322,13 @@ class DetailPage extends StatelessWidget {
       destination.latitude,
       destination.longitude,
     );
+    final weatherData = weather;
+    final weatherIcon = weatherData?.icon ?? destination.weatherIcon;
+    final weatherSummary =
+        weatherData?.summary ??
+        '${destination.weatherCondition} • ${destination.weatherTemp}';
+    final weatherTips = weatherData?.tips ?? destination.weatherTips;
+    final weatherIsLive = weatherData != null && !weatherData.isFallback;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9FF),
@@ -311,6 +386,11 @@ class DetailPage extends StatelessWidget {
                                         ),
                                       );
                                     },
+                                  ),
+                                  const SizedBox(width: 10),
+                                  _circleButton(
+                                    icon: Icons.map_outlined,
+                                    onTap: () => _openInMaps(context),
                                   ),
                                   const SizedBox(width: 10),
                                   _circleButton(
@@ -381,6 +461,9 @@ class DetailPage extends StatelessWidget {
                                 fontSize: 13,
                                 color: Color(0xFF787587),
                               ),
+                              // Teks lokasi + jarak bisa panjang, beri 2 baris
+                              // agar tidak terpotong "... dari U...".
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -448,41 +531,56 @@ class DetailPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    Icon(
-                                      destination.weatherIcon,
-                                      color: const Color(0xFF5B46E8),
-                                      size: 24,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    const Text(
-                                      'Prakiraan Cuaca Lokal',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF111C2D),
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        weatherIcon,
+                                        color: const Color(0xFF5B46E8),
+                                        size: 24,
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(width: 8),
+                                      const Flexible(
+                                        child: Text(
+                                          'Prakiraan Cuaca Lokal',
+                                          // 2 baris supaya tidak terpotong saat
+                                          // badge suhu di kanan memakan ruang.
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF111C2D),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
+                                const SizedBox(width: 8),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 160,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    '${destination.weatherCondition} • ${destination.weatherTemp}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF5B46E8),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      weatherSummary,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF5B46E8),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -500,7 +598,7 @@ class DetailPage extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    destination.weatherTips,
+                                    weatherTips,
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: Color(0xFF374151),
@@ -510,8 +608,46 @@ class DetailPage extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: weatherIsLive
+                                        ? const Color(0xFF00A86B)
+                                        : const Color(0xFFF0A500),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Text(
+                                    weatherIsLive
+                                        ? 'Data real-time Open-Meteo API'
+                                        : 'Data cadangan lokal (offline)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ],
                         ),
+                      ),
+
+                      const SizedBox(height: 24),
+                      // UAS: ulasan destinasi (API + ulasan pengguna)
+                      ReviewsSection(
+                        destination: destination,
+                        initialReviews: initialReviews,
+                        isLoading: reviewsLoading,
+                        onAddReview: onAddReview,
                       ),
 
                       const SizedBox(height: 24),
@@ -563,6 +699,7 @@ class DetailPage extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
+                        flex: 5,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -575,35 +712,67 @@ class DetailPage extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Text(
-                                  destination.price,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF4225D0),
+                            // Harga bisa panjang (mis. "Rp 3.850.000"), jadi
+                            // diskalakan otomatis agar tidak terpotong "Rp 6...".
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Text(
+                                    destination.price,
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF4225D0),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  destination.priceUnit,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF787587),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    destination.priceUnit,
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF787587),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 10),
                       Expanded(
-                        child: ElevatedButton(
+                        flex: 3,
+                        child: OutlinedButton(
                           onPressed: () => _showBookingDialog(context),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF4225D0),
+                            side: const BorderSide(color: Color(0xFFC7BFFF)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: const Text(
+                            'Jadwal',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        flex: 4,
+                        child: ElevatedButton(
+                          onPressed: () => _openBooking(context),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF5B46E8),
                             foregroundColor: Colors.white,
@@ -614,9 +783,9 @@ class DetailPage extends StatelessWidget {
                             elevation: 0,
                           ),
                           child: const Text(
-                            'Jadwalkan Tour',
+                            'Booking',
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

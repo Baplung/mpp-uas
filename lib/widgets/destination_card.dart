@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/destination.dart';
 import '../models/user_location.dart';
+import '../models/weather.dart';
 
 class DestinationCard extends StatelessWidget {
   final Destination destination;
@@ -11,6 +12,7 @@ class DestinationCard extends StatelessWidget {
   final VoidCallback onToggleSaved;
   final VoidCallback onTap;
   final UserLocation? userLocation;
+  final WeatherData? weather;
 
   const DestinationCard({
     super.key,
@@ -19,6 +21,7 @@ class DestinationCard extends StatelessWidget {
     required this.onToggleSaved,
     required this.onTap,
     this.userLocation,
+    this.weather,
   });
 
   @override
@@ -27,6 +30,10 @@ class DestinationCard extends StatelessWidget {
       destination.latitude,
       destination.longitude,
     );
+    final weatherIcon = weather?.icon ?? destination.weatherIcon;
+    final weatherText =
+        weather?.summary ??
+        '${destination.weatherCondition} • ${destination.weatherTemp}';
 
     return GestureDetector(
       onTap: onTap,
@@ -119,7 +126,6 @@ class DestinationCard extends StatelessWidget {
                     left: 12,
                     right: 12,
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -150,34 +156,56 @@ class DestinationCard extends StatelessWidget {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         // Weather badge
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.55),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                destination.weatherIcon,
-                                size: 13,
-                                color: Colors.amberAccent,
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${destination.weatherCondition} • ${destination.weatherTemp}',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.55),
+                                borderRadius: BorderRadius.circular(16),
                               ),
-                            ],
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    weatherIcon,
+                                    size: 13,
+                                    color: Colors.amberAccent,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      weatherText,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  if (weather != null &&
+                                      !weather!.isFallback) ...[
+                                    const SizedBox(width: 5),
+                                    Container(
+                                      width: 5,
+                                      height: 5,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFF6CFFBB),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -211,11 +239,15 @@ class DestinationCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        '(${destination.reviews})',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF787587),
+                      Expanded(
+                        child: Text(
+                          '(${destination.reviews})',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF787587),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -230,6 +262,8 @@ class DestinationCard extends StatelessWidget {
                         ),
                         child: Text(
                           destination.badge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -237,8 +271,41 @@ class DestinationCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const Spacer(),
-                      if (distanceText != null)
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  // Title
+                  Text(
+                    destination.fullName,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF111C2D),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  // Location
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 14,
+                        color: Color(0xFF787587),
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          destination.location,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF787587),
+                          ),
+                        ),
+                      ),
+                      if (distanceText != null) ...[
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -268,35 +335,7 @@ class DestinationCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  // Title
-                  Text(
-                    destination.fullName,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF111C2D),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  // Location
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        size: 14,
-                        color: Color(0xFF787587),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        destination.location,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF787587),
-                        ),
-                      ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -328,20 +367,28 @@ class DestinationCard extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.baseline,
                                 textBaseline: TextBaseline.alphabetic,
                                 children: [
-                                  Text(
-                                    destination.price,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF4225D0),
+                                  Flexible(
+                                    child: Text(
+                                      destination.price,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF4225D0),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    destination.priceUnit,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF787587),
+                                  Flexible(
+                                    child: Text(
+                                      destination.priceUnit,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF787587),
+                                      ),
                                     ),
                                   ),
                                 ],
