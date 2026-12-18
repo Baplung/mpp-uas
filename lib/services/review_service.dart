@@ -80,6 +80,11 @@ class ReviewService {
     }
   }
 
+  /// Dokumentasi DummyJSON (bisa di-Ctrl+Click di VS Code):
+  /// https://dummyjson.com/docs/comments
+  ///
+  /// Contoh URL lengkap yang dibentuk method ini (destinasi pertama):
+  /// https://dummyjson.com/comments?limit=5&skip=0
   static Uri _buildUri(Destination destination) {
     final postId = _postIdFor(destination.id);
     final skip = (postId - 1) * 5;

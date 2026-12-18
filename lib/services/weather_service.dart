@@ -59,6 +59,11 @@ class WeatherService {
     };
   }
 
+  /// Dokumentasi Open-Meteo (bisa di-Ctrl+Click di VS Code):
+  /// https://open-meteo.com/en/docs
+  ///
+  /// Contoh URL lengkap yang dibentuk method ini untuk Bromo:
+  /// https://api.open-meteo.com/v1/forecast?latitude=-7.9425&longitude=112.953&current=temperature_2m,weather_code&timezone=auto
   static Uri _buildUri(Destination destination) {
     return Uri.https('api.open-meteo.com', '/v1/forecast', {
       'latitude': destination.latitude.toString(),
